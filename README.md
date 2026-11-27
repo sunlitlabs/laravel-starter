@@ -1,0 +1,55 @@
+# Sunlit Labs Laravel Starter
+
+The boilerplate for new Sunlit Labs apps. It's a ready-to-run Laravel 13 app with everything the existing apps share, wired through [sunlitlabs/foundation](https://github.com/sunlitlabs/foundation), so fixes to that shared code reach every app on `composer update`.
+
+## What you get
+
+- **Laravel 13 + Livewire 3 + Volt + Tailwind** (Breeze), with PHPUnit tests (37 to start).
+- **First-run setup**: until an admin exists, every page goes to `/setup`, which creates the first admin, names the site and picks a registration mode. Afterwards `/setup` returns 404.
+- **Admins and users**: an `is_admin` flag, an admin area (`/admin/users`, `/admin/settings`) behind the foundation `admin` middleware (404 for everyone else), approve/promote/delete actions, and protection for the last admin.
+- **Registration modes**: closed (default), open, or open with admin approval. Unapproved accounts can't sign in.
+- **Install-wide settings** in the database (`App\Support\Site` on the foundation `SettingsStore`), so they work on hosts with a read-only `.env`.
+- **Security headers**, plus **trusted proxies** from `TRUSTED_PROXIES`.
+- **Docker**: FrankenPHP image (`deploy/Dockerfile`) with `assets`, `vendor`, `test` and `runtime` stages. Runs as non-root, keeps data in `/data` (SQLite, generated APP_KEY, uploads), and supervises the queue worker and scheduler.
+- **Claude Code**: `CLAUDE.md` (Laravel Boost guidelines plus the shared Sunlit Labs block), the Boost MCP server in `.mcp.json`, and the `sunlit-foundation` and `feature-tracker` skills.
+- **Dependabot** opens a PR when the foundation releases.
+
+## Start a new app
+
+```bash
+gh repo create sunlitlabs/my-app --private --template sunlitlabs/laravel-starter --clone
+cd my-app
+composer install && npm install && npm run build
+cp .env.example .env && php artisan key:generate
+php artisan migrate
+php artisan serve          # open http://localhost:8000; you land on /setup
+```
+
+Then make it yours:
+
+1. Set `APP_NAME` in `.env.example`, the `docker-compose.yml` service name and volume, and `FDN_NAME`/the user name in `deploy/` (search for `app`).
+2. Replace this README, and add your app's rules to `CLAUDE.md` *outside* the `sunlitlabs/foundation` block.
+3. Ask Claude to *"set up the feature tracker"* to get a claude.ai page where you list features and Claude records progress.
+
+Demo data: `php artisan migrate:fresh --seed --seeder=DemoSeeder` creates `admin@example.test`, `member@example.test` and `waiting@example.test`, all with the password `password`.
+
+## Docker
+
+```bash
+docker compose up -d --build          # http://localhost:8080
+docker build -f deploy/Dockerfile --target test -t app-test . && docker run --rm app-test
+docker exec <container> sh /app/vendor/sunlitlabs/foundation/docker/artisan foundation:doctor
+```
+
+Put a TLS-terminating proxy in front and set `APP_URL` and `TRUSTED_PROXIES`.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Setup wizard | `resources/views/livewire/pages/setup.blade.php` |
+| Admin area | `resources/views/livewire/admin/{users,settings}.blade.php`, routes in `routes/web.php` |
+| Site settings | `app/Support/Site.php` |
+| Approval check at login | `app/Livewire/Forms/LoginForm.php` |
+| Foundation overrides | `config/foundation.php` (only the keys you change) |
+| Middleware wiring | `bootstrap/app.php` |

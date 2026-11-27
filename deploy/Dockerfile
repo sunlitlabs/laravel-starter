@@ -1,0 +1,94 @@
+# syntax=docker/dockerfile:1
+# App on FrankenPHP (Caddy + PHP in one process). Build context is the repository root:
+#   docker build -f deploy/Dockerfile -t app .
+# Tests in the same toolchain:
+#   docker build -f deploy/Dockerfile --target test -t app-test . && docker run --rm app-test
+#
+# The Caddyfile, base php.ini and the entrypoint steps come from sunlitlabs/foundation
+# (vendor/sunlitlabs/foundation/docker), so they update with the package.
+
+ARG PHP_VERSION=8.4
+
+# ---------------------------------------------------------------- front-end assets (Vite)
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# ---------------------------------------------------------------- PHP dependencies (no dev tools)
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --no-scripts --no-autoloader \
+      --prefer-dist --ignore-platform-reqs
+COPY . .
+RUN composer dump-autoload --no-dev --optimize --no-scripts --ignore-platform-reqs
+
+# ---------------------------------------------------------------- PHP dependencies (with dev tools)
+FROM composer:2 AS vendor-dev
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --no-progress --no-scripts --no-autoloader \
+      --prefer-dist --ignore-platform-reqs
+COPY . .
+RUN composer dump-autoload --optimize --no-scripts --ignore-platform-reqs
+
+# ---------------------------------------------------------------- base: PHP + extensions
+FROM dunglas/frankenphp:1-php${PHP_VERSION}-alpine AS base
+# sqlite is the default database; mysql/pgsql are selectable through DB_* variables.
+# pcntl lets the queue worker stop cleanly.
+RUN install-php-extensions pdo_sqlite pdo_mysql pdo_pgsql pcntl opcache intl
+WORKDIR /app
+
+# ---------------------------------------------------------------- test target
+FROM base AS test
+COPY --from=vendor-dev /app /app
+COPY --from=assets /app/public/build /app/public/build
+# A throwaway key for the test run only (never used by the runtime image).
+RUN cp .env.example .env && php artisan key:generate --ansi
+ENV APP_ENV=testing
+CMD ["vendor/bin/phpunit"]
+
+# ---------------------------------------------------------------- runtime (default target, keep last)
+FROM base AS runtime
+
+ENV APP_NAME="App" \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    DB_CONNECTION=sqlite \
+    DB_DATABASE=/data/database.sqlite \
+    LARAVEL_STORAGE_PATH=/data/storage \
+    SESSION_DRIVER=database \
+    CACHE_STORE=database \
+    QUEUE_CONNECTION=database \
+    SERVER_NAME=:8080 \
+    XDG_CONFIG_HOME=/tmp \
+    XDG_DATA_HOME=/tmp
+
+COPY --from=vendor /app /app
+COPY --from=assets /app/public/build /app/public/build
+COPY --from=vendor /app/vendor/sunlitlabs/foundation/docker/Caddyfile /etc/caddy/Caddyfile
+COPY --from=vendor /app/vendor/sunlitlabs/foundation/docker/php.ini "$PHP_INI_DIR/conf.d/foundation.ini"
+COPY deploy/entrypoint.sh /usr/local/bin/app-entrypoint
+
+# Non-root: one user owns /data (database, storage, keys) and the bootstrap cache.
+RUN addgroup -S -g 10001 app \
+ && adduser -S -u 10001 -G app -h /tmp -H -s /sbin/nologin app \
+ && mkdir -p /data/storage/framework/views /data/storage/framework/cache/data /data/storage/framework/sessions /data/storage/app/public /data/storage/logs bootstrap/cache \
+ && rm -f .env \
+ && php artisan package:discover --ansi \
+ && chown -R app:app /data bootstrap/cache \
+ && chmod +x /usr/local/bin/app-entrypoint \
+ && (setcap -r /usr/local/bin/frankenphp || true)
+
+USER app
+VOLUME /data
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD php -r 'exit(@file_get_contents("http://127.0.0.1:8080/up") === false ? 1 : 0);'
+
+ENTRYPOINT ["app-entrypoint"]
