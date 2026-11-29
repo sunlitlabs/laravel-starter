@@ -4,11 +4,12 @@ The boilerplate for new Sunlit Labs apps. It's a ready-to-run Laravel 13 app wit
 
 ## What you get
 
-- **Laravel 13 + Livewire 3 + Volt + Tailwind** (Breeze), with PHPUnit tests (37 to start).
+- **Laravel 13 + Livewire 3 + Volt + Tailwind** (Breeze), with PHPUnit tests (41 to start).
 - **First-run setup**: until an admin exists, every page goes to `/setup`, which creates the first admin, names the site and picks a registration mode. Afterwards `/setup` returns 404.
 - **Admins and users**: an `is_admin` flag, an admin area (`/admin/users`, `/admin/settings`) behind the foundation `admin` middleware (404 for everyone else), approve/promote/delete actions, and protection for the last admin.
 - **Registration modes**: closed (default), open, or open with admin approval. Unapproved accounts can't sign in.
 - **Install-wide settings** in the database (`App\Support\Site` on the foundation `SettingsStore`), so they work on hosts with a read-only `.env`.
+- **Text messages** with double opt-in (sign-up and profile), plus a privacy policy and SMS terms. See [Text messages](#text-messages).
 - **Security headers**, plus **trusted proxies** from `TRUSTED_PROXIES`.
 - **Docker**: FrankenPHP image (`deploy/Dockerfile`) with `assets`, `vendor`, `test` and `runtime` stages. Runs as non-root, keeps data in `/data` (SQLite, generated APP_KEY, uploads), and supervises the queue worker and scheduler.
 - **Claude Code**: `CLAUDE.md` (Laravel Boost guidelines plus the shared Sunlit Labs block), the Boost MCP server in `.mcp.json`, and the `sunlit-foundation` and `feature-tracker` skills.
@@ -33,6 +34,16 @@ Then make it yours:
 
 Demo data: `php artisan migrate:fresh --seed --seeder=DemoSeeder` creates `admin@example.test`, `member@example.test` and `waiting@example.test`, all with the password `password`.
 
+## Text messages
+
+Texting is wired in with double opt-in (from `sunlitlabs/foundation`), so a new app can pass carrier review without extra work:
+
+- Sign-up and the profile page have an optional mobile number and an **unchecked** opt-in box with the required disclosure. Ticking it sends one text asking the person to reply YES. Nothing else is texted until they do, and STOP turns texts off.
+- `/privacy` and `/sms-terms` are generic pages; set `LEGAL_COMPANY` and `LEGAL_CONTACT_EMAIL`.
+- Send texts with `app(Sunlit\Foundation\Sms\Sms::class)->send($user->phone, '...')` or a notification whose `via()` includes `Sunlit\Foundation\Sms\SmsChannel::class`; both skip anyone who hasn't confirmed. `$user->wantsText()` tells you if they have.
+- The `log` driver (default) writes texts to the log. For real texts set `SMS_DRIVER=twilio` with `TWILIO_SID`, `TWILIO_TOKEN` and `TWILIO_MESSAGING_SERVICE_SID`, and point Twilio's incoming-message webhook at `POST /sms/inbound`.
+- Don't want texts? Set `'sms' => ['routes' => false]` in `config/foundation.php`; the number field and opt-in disappear.
+
 ## Docker
 
 ```bash
@@ -53,3 +64,4 @@ Put a TLS-terminating proxy in front and set `APP_URL` and `TRUSTED_PROXIES`.
 | Approval check at login | `app/Livewire/Forms/LoginForm.php` |
 | Foundation overrides | `config/foundation.php` (only the keys you change) |
 | Middleware wiring | `bootstrap/app.php` |
+| Text messages | `resources/views/livewire/profile/text-messages.blade.php`, the opt-in on `pages/auth/register.blade.php`, `ReceivesTexts` on `User` |

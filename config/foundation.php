@@ -12,4 +12,19 @@ return [
         'close_when_complete' => true,
     ],
 
+    // Text messages with double opt-in. People tick an unchecked box at sign-up or on their
+    // profile, then reply YES; nothing else is texted until they do. Drivers: log (default,
+    // writes to the log), twilio, gateway. Point the provider's incoming-message webhook at
+    // POST /sms/inbound. Set 'routes' => false (and drop the opt-in UI) to turn texts off.
+    'sms' => [
+        'routes' => true,
+        'purpose' => 'account notices and reminders',
+    ],
+
+    // Generic privacy policy at /privacy and SMS terms at /sms-terms. Fill in LEGAL_COMPANY
+    // and LEGAL_CONTACT_EMAIL; the wording is a starting point, not legal advice.
+    'legal' => [
+        'routes' => true,
+    ],
+
 ];
