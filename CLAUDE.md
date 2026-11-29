@@ -192,9 +192,10 @@ Before building any of these, use the package version (namespace `Sunlit\Foundat
 - **Site admins**: `Admins` (`config('foundation.admin.column')`, or `Admins::resolveUsing()`), the `admin` gate, the `admin` route middleware (404 for non-admins), and the `HasAdminFlag` trait.
 - **First-run setup**: `SetupState` + the `foundation.setup` middleware. "Complete" is cached forever once true and never cached while false.
 - **Install-wide settings**: `SettingsStore` (key/value table, JSON or raw values, config defaults). Use it for anything an admin changes at runtime, because hosted platforms cannot rewrite `.env`.
-- **Extensions**: `Extensions\HookRegistry`, `ExtensionHooks`, `SettingDefinition` for per-tenant modules and plugins.
+- **Tenancy and extensions**: `Tenancy\PermissionRegistry` and the member/role/tenant traits for groups with roles; `Extensions\Extension` + `ExtensionManager` for per-tenant modules and plugins (enable, dependencies, default permissions, settings), with `HookRegistry`, `ExtensionHooks` and `SettingDefinition`.
 - **QR codes**: `Support\QrCode::svg()`. **Registration modes**: `Registration\RegistrationMode`.
 - **Security headers**: the `foundation.headers` middleware. **Proxies**: `Foundation::trustProxies($middleware)` in `bootstrap/app.php`, reading `TRUSTED_PROXIES`.
+- **Text messages**: `Sms\Sms` (double opt-in consent, STOP/HELP, swappable providers, `SmsChannel`). Never text a number any other way. **Privacy policy / SMS terms**: `foundation.legal.routes`.
 - **Health**: `php artisan foundation:doctor`. Apps add checks with `app(Doctor::class)->check(...)`.
 - **Docker**: the entrypoint sources `vendor/sunlitlabs/foundation/docker/lib.sh`. The Caddyfile and base php.ini are copied from the package.
 
