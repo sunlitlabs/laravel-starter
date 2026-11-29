@@ -196,6 +196,7 @@ Before building any of these, use the package version (namespace `Sunlit\Foundat
 - **QR codes**: `Support\QrCode::svg()`. **Registration modes**: `Registration\RegistrationMode`.
 - **Security headers**: the `foundation.headers` middleware. **Proxies**: `Foundation::trustProxies($middleware)` in `bootstrap/app.php`, reading `TRUSTED_PROXIES`.
 - **Text messages**: `Sms\Sms` (double opt-in consent, STOP/HELP, swappable providers, `SmsChannel`). Never text a number any other way. **Privacy policy / SMS terms**: `foundation.legal.routes`.
+- **Notifications and web push**: `Notifications\AppNotification` (in-app list + push, per-kind switches via `HasNotificationPreferences`), `foundation.push.routes`, `<x-foundation::push-device />`.
 - **Health**: `php artisan foundation:doctor`. Apps add checks with `app(Doctor::class)->check(...)`.
 - **Docker**: the entrypoint sources `vendor/sunlitlabs/foundation/docker/lib.sh`. The Caddyfile and base php.ini are copied from the package.
 
@@ -216,7 +217,7 @@ While building anything here, watch for code that another Sunlit app has or will
 
 ## Workflow
 
-- Work on a named branch per chunk (`feature/`, `fix/`, `chore/`, `refactor/`), merge into `dev`, and delete the branch. When a chunk is stable, merge `dev` into `main` (and `master` where it exists) and push. Do this without being asked.
+- Work on a named branch per chunk (`feature/`, `fix/`, `chore/`, `refactor/`), merge into `dev`, and delete the branch. When a chunk is stable, merge `dev` into `main` and push. `main` is the only release branch; never create `master`. Do this without being asked.
 - Commit and push as the last step of every task. Commit only when the test suite passes. Never commit `.env`, keys or tokens.
 - Ask whether a new repository should live under the `sunlitlabs` organization or a personal account before running `gh repo create`.
 - Write and update documentation without being asked: README, `DEPLOYMENT.md`, `docs/ARCHITECTURE.md` and guides for module authors. Update docs in the same change as the code. This replaces the Boost rule "only create documentation files if explicitly requested".

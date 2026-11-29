@@ -3528,16 +3528,16 @@
         },
         {
             "name": "sunlitlabs/foundation",
-            "version": "v1.4.0",
+            "version": "v1.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sunlitlabs/foundation.git",
-                "reference": "1cd867061d1e13e64eaaece65788618225857c88"
+                "reference": "dc2510649a529a5e3ccf3b830bf9d6a1736655de"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sunlitlabs/foundation/zipball/1cd867061d1e13e64eaaece65788618225857c88",
-                "reference": "1cd867061d1e13e64eaaece65788618225857c88",
+                "url": "https://api.github.com/repos/sunlitlabs/foundation/zipball/dc2510649a529a5e3ccf3b830bf9d6a1736655de",
+                "reference": "dc2510649a529a5e3ccf3b830bf9d6a1736655de",
                 "shasum": ""
             },
             "require": {
@@ -3555,11 +3555,13 @@
                 "php": "^8.2"
             },
             "require-dev": {
+                "laravel-notification-channels/webpush": "^10.0|^11.0|^12.0|^13.0",
                 "orchestra/testbench": "^10.0|^11.0",
                 "phpunit/phpunit": "^11.5|^12.0|^13.0"
             },
             "suggest": {
-                "bacon/bacon-qr-code": "Needed for Sunlit\\Foundation\\Support\\QrCode (^3.0)."
+                "bacon/bacon-qr-code": "Needed for Sunlit\\Foundation\\Support\\QrCode (^3.0).",
+                "laravel-notification-channels/webpush": "Needed for web push (foundation.push, Notifications\\AppNotification)."
             },
             "type": "library",
             "extra": {
@@ -3596,10 +3598,10 @@
                 "laravel"
             ],
             "support": {
-                "source": "https://github.com/sunlitlabs/foundation/tree/v1.4.0",
+                "source": "https://github.com/sunlitlabs/foundation/tree/v1.5.1",
                 "issues": "https://github.com/sunlitlabs/foundation/issues"
             },
-            "time": "2026-11-29T07:00:37+00:00"
+            "time": "2026-11-29T21:03:13+00:00"
         },
         {
             "name": "symfony/clock",
