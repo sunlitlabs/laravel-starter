@@ -18,7 +18,7 @@ return [
     // POST /sms/inbound. Set 'routes' => false (and drop the opt-in UI) to turn texts off.
     'sms' => [
         'routes' => true,
-        'purpose' => 'account notices and reminders',
+        'purpose' => 'account notices, reminders and sign-in verification codes',
     ],
 
     // Generic privacy policy at /privacy and SMS terms at /sms-terms. Fill in LEGAL_COMPANY
