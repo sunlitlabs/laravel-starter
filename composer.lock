@@ -3528,16 +3528,16 @@
         },
         {
             "name": "sunlitlabs/foundation",
-            "version": "v1.5.1",
+            "version": "v1.14.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sunlitlabs/foundation.git",
-                "reference": "dc2510649a529a5e3ccf3b830bf9d6a1736655de"
+                "reference": "5fd72978462b699c38e2e576402d01374f277aa4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sunlitlabs/foundation/zipball/dc2510649a529a5e3ccf3b830bf9d6a1736655de",
-                "reference": "dc2510649a529a5e3ccf3b830bf9d6a1736655de",
+                "url": "https://api.github.com/repos/sunlitlabs/foundation/zipball/5fd72978462b699c38e2e576402d01374f277aa4",
+                "reference": "5fd72978462b699c38e2e576402d01374f277aa4",
                 "shasum": ""
             },
             "require": {
@@ -3555,13 +3555,19 @@
                 "php": "^8.2"
             },
             "require-dev": {
+                "bacon/bacon-qr-code": "^3.0",
                 "laravel-notification-channels/webpush": "^10.0|^11.0|^12.0|^13.0",
+                "laravel/mcp": "^1.0",
+                "laravel/passport": "^13.0",
+                "laravel/sanctum": "^4.0",
                 "orchestra/testbench": "^10.0|^11.0",
                 "phpunit/phpunit": "^11.5|^12.0|^13.0"
             },
             "suggest": {
                 "bacon/bacon-qr-code": "Needed for Sunlit\\Foundation\\Support\\QrCode (^3.0).",
-                "laravel-notification-channels/webpush": "Needed for web push (foundation.push, Notifications\\AppNotification)."
+                "laravel-notification-channels/webpush": "Needed for web push (foundation.push, Notifications\\AppNotification).",
+                "laravel/mcp": "Needed for Foundation::mcp() and MCP OAuth (^1.0).",
+                "laravel/passport": "Needed for MCP OAuth (foundation.mcp.oauth): lets Claude connect as a custom connector (^13.0)."
             },
             "type": "library",
             "extra": {
@@ -3595,13 +3601,15 @@
                 "claude",
                 "foundation",
                 "frankenphp",
-                "laravel"
+                "laravel",
+                "mcp",
+                "oauth"
             ],
             "support": {
-                "source": "https://github.com/sunlitlabs/foundation/tree/v1.5.1",
+                "source": "https://github.com/sunlitlabs/foundation/tree/v1.14.2",
                 "issues": "https://github.com/sunlitlabs/foundation/issues"
             },
-            "time": "2026-11-29T21:03:13+00:00"
+            "time": "2026-12-01T18:50:04+00:00"
         },
         {
             "name": "symfony/clock",
