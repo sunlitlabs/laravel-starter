@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Sunlit\Foundation\Admin\HasAdminFlag;
+use Sunlit\Foundation\Registration\Concerns\HasApproval;
 use Sunlit\Foundation\Sms\Concerns\ReceivesTexts;
 
 /**
@@ -21,7 +22,7 @@ use Sunlit\Foundation\Sms\Concerns\ReceivesTexts;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasAdminFlag, HasFactory, Notifiable, ReceivesTexts;
+    use HasAdminFlag, HasApproval, HasFactory, Notifiable, ReceivesTexts;
 
     /**
      * @var array<string, mixed>
@@ -41,13 +42,6 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
-            'approved_at' => 'datetime',
         ];
-    }
-
-    /** Admins are always approved; everyone else once an admin (or open registration) let them in. */
-    public function isApproved(): bool
-    {
-        return $this->is_admin || $this->approved_at !== null;
     }
 }

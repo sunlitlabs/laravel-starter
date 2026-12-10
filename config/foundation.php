@@ -7,9 +7,25 @@
 
 return [
 
-    // Once the first admin exists, /setup is gone (404) for good.
+    // The package's one-time setup page at /setup: the first account becomes the system admin, and
+    // it asks for the site name and who may sign up. Once an admin exists, /setup is gone (404).
     'setup' => [
+        'routes' => true,
         'close_when_complete' => true,
+        'site_name_key' => 'site.name',
+        'registration' => [
+            'key' => 'registration.mode',
+            'modes' => ['closed', 'approval', 'open'],
+            'default' => 'closed',
+        ],
+    ],
+
+    // The Admin area at /admin/system: people (add, approve, roles), site name and sign-up mode,
+    // health checks and links to the app's own admin screens. users.is_admin is System Admin;
+    // Admin and Support sit beneath it (package README, "Admin levels").
+    'admin' => [
+        'routes' => true,
+        'roles' => ['enabled' => true],
     ],
 
     // Text messages with double opt-in. People tick an unchecked box at sign-up or on their

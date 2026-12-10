@@ -3,10 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\Site;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Volt\Volt;
+use Sunlit\Foundation\Registration\Registration;
+use Sunlit\Foundation\Registration\RegistrationMode;
 use Tests\TestCase;
 
 class RegistrationModeTest extends TestCase
@@ -31,7 +32,7 @@ class RegistrationModeTest extends TestCase
 
     public function test_open_registration_signs_people_straight_in(): void
     {
-        Site::set(Site::REGISTRATION, 'open');
+        app(Registration::class)->setMode(RegistrationMode::Open);
 
         $this->register()->assertRedirect(route('dashboard', absolute: false));
 
@@ -41,7 +42,7 @@ class RegistrationModeTest extends TestCase
 
     public function test_approval_mode_waits_for_an_admin(): void
     {
-        Site::set(Site::REGISTRATION, 'approval');
+        app(Registration::class)->setMode(RegistrationMode::Approval);
 
         $this->register()->assertRedirect(route('login', absolute: false));
 

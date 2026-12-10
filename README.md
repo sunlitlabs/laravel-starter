@@ -4,11 +4,11 @@ The boilerplate for new Sunlit Labs apps. It's a ready-to-run Laravel 13 app wit
 
 ## What you get
 
-- **Laravel 13 + Livewire 3 + Volt + Tailwind** (Breeze), with PHPUnit tests (41 to start).
-- **First-run setup**: until an admin exists, every page goes to `/setup`, which creates the first admin, names the site and picks a registration mode. Afterwards `/setup` returns 404.
-- **Admins and users**: an `is_admin` flag, an admin area (`/admin/users`, `/admin/settings`) behind the foundation `admin` middleware (404 for everyone else), approve/promote/delete actions, and protection for the last admin.
+- **Laravel 13 + Livewire 3 + Volt + Tailwind** (Breeze), with PHPUnit tests.
+- **First-run setup**: until an admin exists, every page goes to `/setup` (the foundation's page), which creates the first admin, names the site and picks a registration mode. Afterwards `/setup` returns 404.
+- **Admin area** (the foundation's, at `/admin/system`): people (add, approve, delete, roles), site name and sign-up mode (Admin → Site), health checks and links to your own admin screens. Levels: System Admin (`users.is_admin`), Admin and Support. Add your own screens with `Admins::link()`. There is no app-level users page to maintain.
 - **Registration modes**: closed (default), open, or open with admin approval. Unapproved accounts can't sign in.
-- **Install-wide settings** in the database (`App\Support\Site` on the foundation `SettingsStore`), so they work on hosts with a read-only `.env`.
+- **Install-wide settings** in the database through the foundation `SettingsStore` (`app(Registration::class)` reads the site name and sign-up mode), so they work on hosts with a read-only `.env`.
 - **Text messages** with double opt-in (sign-up and profile), plus a privacy policy and SMS terms. See [Text messages](#text-messages).
 - **Security headers**, plus **trusted proxies** from `TRUSTED_PROXIES`.
 - **Docker**: FrankenPHP image (`deploy/Dockerfile`) with `assets`, `vendor`, `test` and `runtime` stages. Runs as non-root, keeps data in `/data` (SQLite, generated APP_KEY, uploads), and supervises the queue worker and scheduler.
@@ -58,9 +58,7 @@ Put a TLS-terminating proxy in front and set `APP_URL` and `TRUSTED_PROXIES`.
 
 | What | Where |
 |---|---|
-| Setup wizard | `resources/views/livewire/pages/setup.blade.php` |
-| Admin area | `resources/views/livewire/admin/{users,settings}.blade.php`, routes in `routes/web.php` |
-| Site settings | `app/Support/Site.php` |
+| Admin area, setup, site settings | the foundation (`config/foundation.php` switches them on) |
 | Approval check at login | `app/Livewire/Forms/LoginForm.php` |
 | Foundation overrides | `config/foundation.php` (only the keys you change) |
 | Middleware wiring | `bootstrap/app.php` |
