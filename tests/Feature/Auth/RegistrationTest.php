@@ -2,9 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Support\Site;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Volt\Volt;
+use Sunlit\Foundation\Registration\Registration;
+use Sunlit\Foundation\Registration\RegistrationMode;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -16,7 +17,7 @@ class RegistrationTest extends TestCase
         parent::setUp();
 
         // A fresh install is closed; these tests cover open registration.
-        Site::set(Site::REGISTRATION, 'open');
+        app(Registration::class)->setMode(RegistrationMode::Open);
     }
 
     public function test_registration_screen_can_be_rendered(): void

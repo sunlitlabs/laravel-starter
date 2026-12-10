@@ -3,9 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\Site;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Volt\Volt;
+use Sunlit\Foundation\Registration\Registration;
+use Sunlit\Foundation\Registration\RegistrationMode;
 use Sunlit\Foundation\Sms\SmsConsent;
 use Sunlit\Foundation\Sms\SmsManager;
 use Tests\TestCase;
@@ -22,7 +23,7 @@ class SmsConsentTest extends TestCase
 
     public function test_registering_with_the_box_ticked_sends_one_confirmation_text(): void
     {
-        Site::set(Site::REGISTRATION, 'open');
+        app(Registration::class)->setMode(RegistrationMode::Open);
 
         $page = Volt::test('pages.auth.register')
             ->set('name', 'Bea')
@@ -47,7 +48,7 @@ class SmsConsentTest extends TestCase
 
     public function test_registering_without_the_box_keeps_the_number_and_sends_nothing(): void
     {
-        Site::set(Site::REGISTRATION, 'open');
+        app(Registration::class)->setMode(RegistrationMode::Open);
 
         Volt::test('pages.auth.register')
             ->set('name', 'Cy')
@@ -96,7 +97,7 @@ class SmsConsentTest extends TestCase
         $this->get('/privacy')->assertOk()->assertSee('Privacy Policy');
         $this->get('/sms-terms')->assertOk()->assertSee('STOP');
 
-        Site::set(Site::REGISTRATION, 'open');
+        app(Registration::class)->setMode(RegistrationMode::Open);
         $this->get('/register')->assertOk()->assertSee(route('foundation.privacy'));
     }
 }

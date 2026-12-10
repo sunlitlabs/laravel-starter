@@ -1,8 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Support\Site;
-use Sunlit\Foundation\Registration\RegistrationMode;
+use Sunlit\Foundation\Registration\Registration;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -39,7 +38,7 @@ new #[Layout('layouts.guest')] class extends Component
             'sms_opt_in' => ['boolean'],
         ], ['phone.required_if_accepted' => __('Enter your mobile number to get texts.')]);
 
-        abort_unless(Site::registrationOpen(), 404);
+        abort_unless(app(Registration::class)->open(), 404);
 
         $validated['password'] = Hash::make($validated['password']);
         $validated['phone'] = filled($validated['phone'] ?? null) ? $validated['phone'] : null;
@@ -47,7 +46,7 @@ new #[Layout('layouts.guest')] class extends Component
 
         $user = new User($validated);
         // Open registration lets people straight in; "approval" waits for an admin.
-        $user->approved_at = Site::registrationMode() === RegistrationMode::Open ? now() : null;
+        $user->approved_at = app(Registration::class)->approvalRequired() ? null : now();
         $user->save();
 
         // Opted in: one text asks them to reply YES. Nothing else is texted until they do.
@@ -71,7 +70,7 @@ new #[Layout('layouts.guest')] class extends Component
 
     public function mount(): void
     {
-        abort_unless(Site::registrationOpen(), 404);
+        abort_unless(app(Registration::class)->open(), 404);
     }
 }; ?>
 

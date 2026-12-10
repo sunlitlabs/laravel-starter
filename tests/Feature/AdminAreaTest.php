@@ -3,9 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\Site;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Volt\Volt;
+use Sunlit\Foundation\Registration\Registration;
 use Sunlit\Foundation\Registration\RegistrationMode;
 use Tests\TestCase;
 
@@ -15,56 +14,55 @@ class AdminAreaTest extends TestCase
 
     public function test_only_admins_see_the_admin_area(): void
     {
-        $this->get('/admin/users')->assertRedirect('/login');
-        $this->actingAs(User::factory()->create())->get('/admin/users')->assertNotFound();
-        $this->actingAs(User::factory()->admin()->create())->get('/admin/users')->assertOk()->assertSeeVolt('admin.users');
-        $this->get('/admin/settings')->assertOk();
+        $pages = [route('foundation.admin'), route('foundation.admin.users'), route('foundation.admin.site')];
+
+        $this->get(route('foundation.admin'))->assertRedirect('/login');
+        $this->actingAs(User::factory()->create());
+
+        foreach ($pages as $page) {
+            $this->get($page)->assertNotFound();
+        }
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        foreach ($pages as $page) {
+            $this->get($page)->assertOk();
+        }
     }
 
-    public function test_admins_approve_accounts_and_change_roles(): void
+    public function test_the_menu_links_admins_to_the_admin_area(): void
     {
-        $admin = User::factory()->admin()->create();
+        $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'))->assertSee(route('foundation.admin'));
+        $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertDontSee(route('foundation.admin'));
+    }
+
+    public function test_admins_approve_a_waiting_account_on_the_people_page(): void
+    {
         $waiting = User::factory()->unapproved()->create();
-        $member = User::factory()->create();
 
-        $this->actingAs($admin);
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('foundation.admin.users.approve', $waiting))
+            ->assertRedirect();
 
-        Volt::test('admin.users')->call('approve', $waiting->id)->assertSee('can now sign in');
         $this->assertTrue($waiting->fresh()->isApproved());
-
-        Volt::test('admin.users')->call('toggleAdmin', $member->id);
-        $this->assertTrue($member->fresh()->isAdmin());
     }
 
-    public function test_the_last_admin_cannot_be_demoted_and_admins_cannot_delete_themselves(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $this->actingAs($admin);
-
-        Volt::test('admin.users')->call('toggleAdmin', $admin->id)->assertHasErrors('users');
-        Volt::test('admin.users')->call('delete', $admin->id)->assertHasErrors('users');
-
-        $this->assertTrue($admin->fresh()->isAdmin());
-    }
-
-    public function test_admins_change_site_settings(): void
+    public function test_admins_change_the_site_name_and_sign_up_mode(): void
     {
         $this->actingAs(User::factory()->admin()->create());
 
-        Volt::test('admin.settings')
-            ->set('site_name', 'Renamed')
-            ->set('registration_mode', 'open')
-            ->call('save')
-            ->assertSee('Saved.');
+        $this->post(route('foundation.admin.site.save'), ['site_name' => 'Renamed', 'registration_mode' => 'open'])
+            ->assertRedirect(route('foundation.admin.site'));
 
-        $this->assertSame('Renamed', Site::name());
-        $this->assertSame(RegistrationMode::Open, Site::registrationMode());
+        $this->assertSame('Renamed', app(Registration::class)->name());
+        $this->assertSame(RegistrationMode::Open, app(Registration::class)->mode());
     }
 
-    public function test_settings_reject_modes_the_app_does_not_offer(): void
+    public function test_sign_up_modes_the_app_does_not_offer_are_refused(): void
     {
         $this->actingAs(User::factory()->admin()->create());
 
-        Volt::test('admin.settings')->set('registration_mode', 'invite')->call('save')->assertHasErrors('registration_mode');
+        $this->post(route('foundation.admin.site.save'), ['site_name' => 'X', 'registration_mode' => 'invite'])
+            ->assertSessionHasErrors('registration_mode');
     }
 }

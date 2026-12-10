@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Support\Site;
 use Illuminate\Database\Seeder;
+use Sunlit\Foundation\Registration\Registration;
 use Sunlit\Foundation\Registration\RegistrationMode;
 
 /**
@@ -19,7 +19,7 @@ class DemoSeeder extends Seeder
         User::factory()->create(['name' => 'Max Member', 'email' => 'member@example.test']);
         User::factory()->unapproved()->create(['name' => 'Wren Waiting', 'email' => 'waiting@example.test']);
 
-        Site::set(Site::NAME, 'Starter Demo');
-        Site::set(Site::REGISTRATION, RegistrationMode::Approval->value);
+        app(Registration::class)->setName('Starter Demo');
+        app(Registration::class)->setMode(RegistrationMode::Approval);
     }
 }
