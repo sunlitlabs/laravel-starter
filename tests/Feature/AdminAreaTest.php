@@ -62,7 +62,7 @@ class AdminAreaTest extends TestCase
     {
         $this->actingAs(User::factory()->admin()->create());
 
-        $this->post(route('foundation.admin.site.save'), ['site_name' => 'X', 'registration_mode' => 'invite'])
+        $this->post(route('foundation.admin.site.save'), ['site_name' => 'X', 'registration_mode' => 'anyone'])
             ->assertSessionHasErrors('registration_mode');
     }
 }

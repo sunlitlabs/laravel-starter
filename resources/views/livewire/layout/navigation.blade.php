@@ -57,6 +57,8 @@ new class extends Component
                     </x-slot>
 
                     <x-slot name="content">
+                        <x-foundation::invite-link class="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100" />
+
                         <x-dropdown-link :href="route('profile')" wire:navigate>
                             {{ __('Profile') }}
                         </x-dropdown-link>
@@ -104,6 +106,8 @@ new class extends Component
             </div>
 
             <div class="mt-3 space-y-1">
+                <x-foundation::invite-link class="block w-full ps-3 pe-4 py-2 text-base font-medium text-gray-600 hover:bg-gray-50" />
+
                 <x-responsive-nav-link :href="route('profile')" wire:navigate>
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
