@@ -15,7 +15,7 @@ return [
         'site_name_key' => 'site.name',
         'registration' => [
             'key' => 'registration.mode',
-            'modes' => ['closed', 'approval', 'open'],
+            'modes' => ['closed', 'invite', 'approval', 'open'],
             'default' => 'closed',
         ],
     ],
@@ -41,6 +41,12 @@ return [
     // and LEGAL_CONTACT_EMAIL; the wording is a starting point, not legal advice.
     'legal' => [
         'routes' => true,
+    ],
+
+    // Invitation links, "Invite someone" and Admin > Invitations (sunlitlabs/foundation). Who may
+    // invite, and how many, is set on Admin > Site.
+    'invitations' => [
+        'enabled' => true,
     ],
 
 ];

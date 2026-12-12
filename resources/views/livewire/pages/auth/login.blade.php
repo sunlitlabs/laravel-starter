@@ -26,6 +26,8 @@ new #[Layout('layouts.guest')] class extends Component
 
 <div>
     <!-- Session Status -->
+    <x-foundation::invite-banner />
+
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form wire:submit="login">
@@ -68,4 +70,6 @@ new #[Layout('layouts.guest')] class extends Component
             </x-primary-button>
         </div>
     </form>
+
+    <x-foundation::signup-link />
 </div>

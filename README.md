@@ -7,7 +7,7 @@ The boilerplate for new Sunlit Labs apps. It's a ready-to-run Laravel 13 app wit
 - **Laravel 13 + Livewire 3 + Volt + Tailwind** (Breeze), with PHPUnit tests.
 - **First-run setup**: until an admin exists, every page goes to `/setup` (the foundation's page), which creates the first admin, names the site and picks a registration mode. Afterwards `/setup` returns 404.
 - **Admin area** (the foundation's, at `/admin/system`): people (add, approve, delete, roles), site name and sign-up mode (Admin → Site), health checks and links to your own admin screens. Levels: System Admin (`users.is_admin`), Admin and Support. Add your own screens with `Admins::link()`. There is no app-level users page to maintain.
-- **Registration modes**: closed (default), open, or open with admin approval. Unapproved accounts can't sign in.
+- **Registration modes**: closed (default), invite only, open, or open with admin approval, with invitations. Unapproved accounts can't sign in.
 - **Install-wide settings** in the database through the foundation `SettingsStore` (`app(Registration::class)` reads the site name and sign-up mode), so they work on hosts with a read-only `.env`.
 - **Text messages** with double opt-in (sign-up and profile), plus a privacy policy and SMS terms. See [Text messages](#text-messages).
 - **Security headers**, plus **trusted proxies** from `TRUSTED_PROXIES`.
@@ -63,3 +63,9 @@ Put a TLS-terminating proxy in front and set `APP_URL` and `TRUSTED_PROXIES`.
 | Foundation overrides | `config/foundation.php` (only the keys you change) |
 | Middleware wiring | `bootstrap/app.php` |
 | Text messages | `resources/views/livewire/profile/text-messages.blade.php`, the opt-in on `pages/auth/register.blade.php`, `ReceivesTexts` on `User` |
+
+## Sign-up and invitations
+
+Admin → Site sets who may sign up (closed, invite only, approval or open; closed to start) and who may invite
+(admins to start). Invitations are single-use links sent by email or text, or shared any way you like: "Invite
+someone" in the menu, or Admin → Invitations. All of it is sunlitlabs/foundation's (`config/foundation.php`).

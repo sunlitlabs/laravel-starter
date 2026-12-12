@@ -1,13 +1,12 @@
 <?php
 
 use App\Models\User;
-use Sunlit\Foundation\Registration\Registration;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Sunlit\Foundation\Invitations\InvitationException;
+use Sunlit\Foundation\Invitations\Invitations;
+use Sunlit\Foundation\Invitations\Signup;
 use Sunlit\Foundation\Sms\ConsentSource;
 use Sunlit\Foundation\Sms\PhoneNumber;
 use Sunlit\Foundation\Sms\Sms;
@@ -21,10 +20,22 @@ new #[Layout('layouts.guest')] class extends Component
     public string $phone = '';
     public bool $sms_opt_in = false;
 
+    public function mount(Signup $signup, Invitations $invitations): void
+    {
+        abort_unless($signup->allowed(), 404);
+
+        // What their invitation already says about them.
+        if ($invitation = $invitations->waiting()) {
+            $this->name = $invitation->name ?? '';
+            $this->email = $invitation->email ?? '';
+            $this->phone = $invitation->phone ?? '';
+        }
+    }
+
     /**
      * Handle an incoming registration request.
      */
-    public function register(Sms $sms): void
+    public function register(Signup $signup, Sms $sms): void
     {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -38,43 +49,35 @@ new #[Layout('layouts.guest')] class extends Component
             'sms_opt_in' => ['boolean'],
         ], ['phone.required_if_accepted' => __('Enter your mobile number to get texts.')]);
 
-        abort_unless(app(Registration::class)->open(), 404);
+        abort_unless($signup->allowed(), 404);
 
-        $validated['password'] = Hash::make($validated['password']);
-        $validated['phone'] = filled($validated['phone'] ?? null) ? $validated['phone'] : null;
-        unset($validated['sms_opt_in']);
+        try {
+            $result = $signup->register($validated);
+        } catch (InvitationException $e) {
+            $this->addError('email', $e->getMessage());
 
-        $user = new User($validated);
-        // Open registration lets people straight in; "approval" waits for an admin.
-        $user->approved_at = app(Registration::class)->approvalRequired() ? null : now();
-        $user->save();
+            return;
+        }
 
         // Opted in: one text asks them to reply YES. Nothing else is texted until they do.
         if ($this->sms_opt_in && config('foundation.sms.routes')) {
-            $sms->requestConsent($user->phone, ConsentSource::Registration, owner: $user);
+            $sms->requestConsent($result->user->phone, ConsentSource::Registration, owner: $result->user);
         }
 
-        event(new Registered($user));
-
-        if (! $user->isApproved()) {
+        if (! $result->approved) {
             session()->flash('status', __('Thanks! An administrator will approve your account, then you can sign in.'));
             $this->redirect(route('login', absolute: false), navigate: true);
 
             return;
         }
 
-        Auth::login($user);
-
-        $this->redirect(route('dashboard', absolute: false), navigate: true);
-    }
-
-    public function mount(): void
-    {
-        abort_unless(app(Registration::class)->open(), 404);
+        $this->redirect($result->url, navigate: true);
     }
 }; ?>
 
 <div>
+    <x-foundation::invite-banner />
+
     <form wire:submit="register">
         <!-- Name -->
         <div>
