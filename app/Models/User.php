@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Sunlit\Foundation\Admin\HasAdminFlag;
 use Sunlit\Foundation\Registration\Concerns\HasApproval;
 use Sunlit\Foundation\Sms\Concerns\ReceivesTexts;
@@ -22,7 +23,7 @@ use Sunlit\Foundation\Sms\Concerns\ReceivesTexts;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasAdminFlag, HasApproval, HasFactory, Notifiable, ReceivesTexts;
+    use HasAdminFlag, HasApiTokens, HasApproval, HasFactory, Notifiable, ReceivesTexts;
 
     /**
      * @var array<string, mixed>
